@@ -14,4 +14,21 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pytest
-      - run: pytest
+      - run: echo "Key length is ${#MY_API_KEY}"
+        env:
+          MY_API_KEY: ${{ secrets.MY_API_KEY }}
+      - run: pytest --junitxml=report.xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: report.xml
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # download full history, not only the last commit
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
